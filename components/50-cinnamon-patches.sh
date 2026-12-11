@@ -20,5 +20,5 @@ for p in uac-dialog keyring-dialog sound-applet volume-osd applet-menus menu-tit
     sudo bash "$f" || warn "$p.sh failed"
 done
 
-info "fingerprint before password at login: sudo bash $PATCHES/pam-fingerprint-first.sh"
+info "password before fingerprint (sudo, UAC, login): sudo bash $PATCHES/pam-password-first.sh"
 restart_cinnamon

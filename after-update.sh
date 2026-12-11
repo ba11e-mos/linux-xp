@@ -54,8 +54,8 @@ if [ -d /usr/share/cinnamon/js ]; then
         fix "re-patching Cinnamon" 50
         info "Ctrl+Alt+Esc to restart Cinnamon"
         info "PAM: an update may also have replaced /etc/pam.d/lightdm. If the login"
-        info "screen asks for a password before the fingerprint, run:"
-        info "  sudo bash $PATCHES/pam-fingerprint-first.sh"
+        info "screen waits for the fingerprint before the password, run:"
+        info "  sudo bash $PATCHES/pam-password-first.sh"
     fi
 fi
 
