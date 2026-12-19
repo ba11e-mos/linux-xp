@@ -1841,3 +1841,23 @@
   background-gradient-end: #F4F3EE;
   box-shadow: none;
 }
+
+/* Taskbar hover previews: the menu box has no fill of its own (the
+ * applet swaps .popup-menu-content for its own class), so the thumbnails
+ * floated over whatever window was behind. XP menu frame and highlight. */
+.grouped-window-list-thumbnail-menu {
+  background-color: #ffffff;
+  border: 1px solid #aca899;
+  border-radius: 0px;
+  box-shadow: 2px 2px 3px rgba(0, 0, 0, 0.35);
+  padding: 4px;
+}
+
+.grouped-window-list-thumbnail-menu .item-box:outlined {
+  border: 1px solid #316ac5;
+}
+
+.grouped-window-list-thumbnail-menu .item-box:selected {
+  color: #ffffff;
+  background-color: #316ac5;
+}
