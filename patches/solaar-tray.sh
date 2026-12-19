@@ -48,28 +48,34 @@ _xp_kinds = {}
 
 def _xp_tray_file(picked):
     """The laptop's XP battery cell with the device's icon beside it, as a
-    cached 24px PNG. None when there is no level or something fails."""
+    cached 24px PNG; the device alone, faded, while it has no level.
+    None when there is no peripheral or something fails."""
     try:
         from gi.repository import GdkPixbuf
+        if not picked:
+            return None
         _ignore, _ignore, name, status = picked
         level = status.get(_K.BATTERY_LEVEL)
-        if level is None or int(level) < 0:
-            return None
-        frame = '%03d' % (min(5, max(0, int(round(int(level) / 20.0)))) * 20)
+        # offline or asleep: no level, so the device alone, faded
+        frame = None if level is None or int(level) < 0 else \
+            '%03d' % (min(5, max(0, int(round(int(level) / 20.0)))) * 20)
         dev_name = _icons.device_icon_name(name, _xp_kinds.get(name)) or 'input-mouse'
         out_dir = os.path.join(GLib.get_user_cache_dir(), 'linux-xp', 'solaar')
-        out = os.path.join(out_dir, '%s-%s.png' % (frame, dev_name))
+        out = os.path.join(out_dir, '%s-%s.png' % (frame or 'offline', dev_name))
         if not os.path.isfile(out):
             theme = Gtk.IconTheme.get_default()
             force = Gtk.IconLookupFlags.FORCE_SIZE
-            cell = theme.load_icon('xp-charge-%s-symbolic' % frame, 16, force)
             dev = theme.load_icon(dev_name, 16, force)
             canvas = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, 24, 24)
             canvas.fill(0)
-            # the cell art is centred in its 16px square; nudge it left to make room
-            cell.composite(canvas, 0, 4, 13, 16, -3, 4, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255)
-            x, y = 24 - dev.get_width(), (24 - dev.get_height()) // 2 + 2
-            dev.composite(canvas, x, y, dev.get_width(), dev.get_height(), x, y, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255)
+            if frame:
+                cell = theme.load_icon('xp-charge-%s-symbolic' % frame, 16, force)
+                # the cell art is centred in its 16px square; nudge it left to make room
+                cell.composite(canvas, 0, 4, 13, 16, -3, 4, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255)
+                x, y, alpha = 24 - dev.get_width(), (24 - dev.get_height()) // 2 + 2, 255
+            else:
+                x, y, alpha = (24 - dev.get_width()) // 2, (24 - dev.get_height()) // 2, 110
+            dev.composite(canvas, x, y, dev.get_width(), dev.get_height(), x, y, 1, 1, GdkPixbuf.InterpType.BILINEAR, alpha)
             os.makedirs(out_dir, exist_ok=True)
             canvas.savev(out, 'png', [], [])
         return out
@@ -84,12 +90,12 @@ rep('''    new_device_info = (receiver_path, device.number, device.name, device.
 
 # AppIndicator branch
 rep('''        _icon.set_icon_full(_icon_file(tray_icon_name), description)''',
-'''        xp = _xp_tray_file(_picked_device) if _picked_device and gtk.battery_icons_style != 'solaar' else None
+'''        xp = _xp_tray_file(_picked_device or next((i for i in _devices_info if i[1]), None)) if _devices_info and gtk.battery_icons_style != 'solaar' else None
         _icon.set_icon_full(xp or _icon_file(tray_icon_name), description)''')
 
 # Gtk.StatusIcon branch
 rep('''        _icon.set_from_icon_name(tray_icon_name)''',
-'''        xp = _xp_tray_file(_picked_device) if _picked_device and gtk.battery_icons_style != 'solaar' else None
+'''        xp = _xp_tray_file(_picked_device or next((i for i in _devices_info if i[1]), None)) if _devices_info and gtk.battery_icons_style != 'solaar' else None
         if xp:
             _icon.set_from_file(xp)
         else:
