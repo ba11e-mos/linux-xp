@@ -40,7 +40,7 @@ log "restoring Cinnamon source files"
 while IFS= read -r o; do
     info "${o%.orig-xp}"
     run sudo mv "$o" "${o%.orig-xp}"
-done < <(find /usr/share/cinnamon -name "*.orig-xp" 2>/dev/null)
+done < <(find /usr/share/cinnamon /usr/share/solaar -name "*.orig-xp" 2>/dev/null)
 
 # --- Firefox ---
 for prof in "$HOME"/.mozilla/firefox/*.default*/ "$HOME"/snap/firefox/common/.mozilla/firefox/*.default*/ \

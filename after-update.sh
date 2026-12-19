@@ -39,14 +39,14 @@ if [ -d /usr/share/cinnamon/js ]; then
     # Without dpkg every copy counts as stale.
     changed=""
     if have dpkg; then
-        pkgs="$(dpkg -S /usr/share/cinnamon 2>/dev/null | cut -d: -f1 | tr -d ',')"
+        pkgs="$(dpkg -S /usr/share/cinnamon /usr/share/solaar 2>/dev/null | cut -d: -f1 | tr -d ',' | sort -u)"
         changed="$(dpkg --verify $pkgs 2>/dev/null || true)"
     fi
     stale=()
     while IFS= read -r f; do
         [ -n "$changed" ] && grep -qF " ${f%.orig-xp}" <<<"$changed" && continue
         stale+=("$f")
-    done < <(find /usr/share/cinnamon -name "*.orig-xp" 2>/dev/null | sort)
+    done < <(find /usr/share/cinnamon /usr/share/solaar -name "*.orig-xp" 2>/dev/null | sort)
     if [ ${#stale[@]} -gt 0 ]; then
         log "a Cinnamon update replaced ${#stale[@]} patched files"
         printf '    %s\n' "${stale[@]%.orig-xp}"

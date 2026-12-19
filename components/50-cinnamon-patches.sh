@@ -13,7 +13,7 @@ if [ "${XP_SKIP_SUDO:-0}" = "1" ]; then
     return 0
 fi
 
-for p in uac-dialog keyring-dialog sound-applet volume-osd applet-menus menu-titlebars power-applet window-list-thumbs; do
+for p in uac-dialog keyring-dialog sound-applet volume-osd applet-menus menu-titlebars power-applet window-list-thumbs solaar-tray; do
     f="$PATCHES/$p.sh"
     [ -f "$f" ] || continue
     info "running $p.sh"
