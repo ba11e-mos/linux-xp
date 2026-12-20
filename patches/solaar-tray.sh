@@ -59,11 +59,16 @@ def _xp_tray_file(picked):
         # offline or asleep: no level, so the device alone, faded
         frame = None if level is None or int(level) < 0 else \
             '%03d' % (min(5, max(0, int(round(int(level) / 20.0)))) * 20)
-        dev_name = _icons.device_icon_name(name, _xp_kinds.get(name)) or 'input-mouse'
+        theme = Gtk.IconTheme.get_default()
+        kind = _xp_kinds.get(name)
+        # the pack's input-mouse is a mouse in a hand, unreadable at 16px;
+        # linux-xp ships its own small one (assets/icons, 95-symbolic-icons)
+        dev_name = 'xp-device-%s' % kind
+        if not theme.has_icon(dev_name):
+            dev_name = _icons.device_icon_name(name, kind) or 'input-mouse'
         out_dir = os.path.join(GLib.get_user_cache_dir(), 'linux-xp', 'solaar')
         out = os.path.join(out_dir, '%s-%s.png' % (frame or 'offline', dev_name))
         if not os.path.isfile(out):
-            theme = Gtk.IconTheme.get_default()
             force = Gtk.IconLookupFlags.FORCE_SIZE
             dev = theme.load_icon(dev_name, 16, force)
             canvas = GdkPixbuf.Pixbuf.new(GdkPixbuf.Colorspace.RGB, True, 8, 24, 24)
