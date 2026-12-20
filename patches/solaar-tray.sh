@@ -77,7 +77,7 @@ def _xp_tray_file(picked):
                 cell = theme.load_icon('xp-charge-%s-symbolic' % frame, 16, force)
                 # the cell art is centred in its 16px square; nudge it left to make room
                 cell.composite(canvas, 0, 4, 13, 16, -3, 4, 1, 1, GdkPixbuf.InterpType.BILINEAR, 255)
-                x, y, alpha = 24 - dev.get_width(), (24 - dev.get_height()) // 2 + 2, 255
+                x, y, alpha = 24 - dev.get_width(), 4, 255  # same top as the cell
             else:
                 x, y, alpha = (24 - dev.get_width()) // 2, (24 - dev.get_height()) // 2, 110
             dev.composite(canvas, x, y, dev.get_width(), dev.get_height(), x, y, 1, 1, GdkPixbuf.InterpType.BILINEAR, alpha)
